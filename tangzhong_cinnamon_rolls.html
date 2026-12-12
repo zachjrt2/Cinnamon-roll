@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#39251f">
+<title>Tangzhong Cinnamon Rolls</title>
+<style>
+:root{--ink:#30231f;--muted:#756761;--cream:#fffaf5;--paper:#fff;--accent:#8a4e35;--line:#eadfd7;--soft:#f5ece5;--green:#47734e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:#39251f;color:#fff;padding:clamp(22px,5vw,42px) max(18px,calc((100vw - 850px)/2));}
+header .eyebrow{color:#e7c9b8;text-transform:uppercase;letter-spacing:.12em;font-size:.78rem;font-weight:700}
+h1{font-family:Georgia,serif;font-size:clamp(2rem,7vw,3.4rem);line-height:1.08;margin:.35rem 0 .6rem}
+header p{color:#f0dcd0;max-width:620px;margin:0}
+main{max-width:850px;margin:0 auto;padding:20px 16px 48px}
+.panel,.section{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,4vw,24px);margin:16px 0;box-shadow:0 3px 14px #39251f08}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.control label{display:flex;justify-content:space-between;gap:10px;font-weight:700;margin-bottom:7px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.presets{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;color:var(--ink)}
+button.active,button:hover{background:var(--accent);border-color:var(--accent);color:white}
+h2{font-family:Georgia,serif;font-size:1.65rem;margin:0 0 12px}
+h3{font-size:1.13rem;margin:20px 0 6px}
+.note{color:var(--muted);font-size:.92em;margin:.2rem 0 .8rem}
+.ingredient{display:flex;align-items:center;gap:10px;padding:9px 7px;border-bottom:1px solid #f1eae5}
+.ingredient:last-child{border:0}
+.ingredient input,.step input{width:20px;height:20px;accent-color:var(--green);flex:0 0 auto}
+.ingredient label{flex:1}
+.amount{font-weight:700;white-space:nowrap;text-align:right}
+.done label{text-decoration:line-through;color:var(--muted)}
+.step{display:flex;gap:12px;padding:13px 7px;border-bottom:1px solid #f1eae5}
+.step:last-child{border:0}
+.step label{flex:1}
+.step strong{display:block;margin-bottom:3px}
+footer{color:var(--muted);font-size:.88rem;text-align:center;padding:12px}
+@media(max-width:600px){.controls{grid-template-columns:1fr}.panel,.section{border-radius:13px}.amount{font-size:.95em}}
+@media print{body{background:white}.panel{box-shadow:none}button,input[type=range]{display:none}.section,.panel{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">Tangzhong edition · 10–12 rolls</div>
+  <h1>Soft &amp; Fluffy<br>Cinnamon Rolls</h1>
+  <p>A volume-measurement adaptation with a soft, milk-based tangzhong. Scale the batch and text for your kitchen.</p>
+</header>
+<main>
+  <section class="panel" aria-label="Recipe controls">
+    <h2>Recipe controls</h2>
+    <div class="controls">
+      <div class="control">
+        <label for="scale"><span>Recipe size</span><output id="scaleOut">1×</output></label>
+        <input id="scale" type="range" min=".5" max="3" step=".25" value="1">
+        <div class="presets">
+          <button data-scale=".5">½×</button><button data-scale="1" class="active">1×</button>
+          <button data-scale="1.5">1½×</button><button data-scale="2">2×</button><button data-scale="3">3×</button>
+        </div>
+      </div>
+      <div class="control">
+        <label for="font"><span>Text size</span><output id="fontOut">16 px</output></label>
+        <input id="font" type="range" min="13" max="25" step="1" value="16">
+        <div class="presets"><button id="fontReset">Reset text size</button><button id="recipeReset">Reset recipe</button></div>
+      </div>
+    </div>
+    <p class="note" id="yield">Makes approximately 11 rolls.</p>
+  </section>
+
+  <section class="section">
+    <h2>Ingredients</h2>
+    <p class="note">Tap each ingredient as you measure it. Amounts update when you change the batch size.</p>
+    <div id="ingredients"></div>
+    <button id="clearIngredients">Clear ingredient checks</button>
+  </section>
+
+  <section class="section">
+    <h2>Instructions</h2>
+    <p class="note">Check off each step as you go.</p>
+    <div id="steps"></div>
+    <button id="clearSteps">Reset steps</button>
+  </section>
+
+  <section class="section">
+    <h2>Baking notes</h2>
+    <ul>
+      <li>Spoon flour into measuring cups and level off; don't scoop directly from the bag.</li>
+      <li>Tangzhong dough is naturally soft and slightly tacky. Resist adding extra flour.</li>
+      <li>Judge the final rise by the dough doubling in size, not just the clock.</li>
+      <li>For larger batches, use multiple baking pans rather than overcrowding one pan.</li>
+      <li>Store leftovers covered at room temperature for one day or refrigerated for up to five days.</li>
+    </ul>
+  </section>
+  <footer>Adapted from Sally's Easy Cinnamon Rolls · Volume measurements are approximate.</footer>
+</main>
+<script>
+const groups = [
+ {name:"Tangzhong",note:"Cook these together in a saucepan before making the dough.",items:[
+  ["All-purpose flour",3,"tbsp"],["Whole milk",.5,"cup"]]},
+ {name:"Remaining dough",note:"Combine with the cooled tangzhong.",items:[
+  ["All-purpose flour",2.5625,"cups"],["Granulated sugar",.25,"cup"],["Salt",.5,"tsp"],
+  ["Whole milk",.25,"cup"],["Unsalted butter",3,"tbsp"],["Instant yeast",2.25,"tsp"],["Large egg",1,"egg"]]},
+ {name:"Cinnamon filling",items:[
+  ["Unsalted butter, softened",3,"tbsp"],["Packed brown sugar",1/3,"cup"],["Ground cinnamon",1,"tbsp"]]},
+ {name:"Cream cheese icing",items:[
+  ["Full-fat cream cheese",4,"oz"],["Unsalted butter, softened",2,"tbsp"],
+  ["Confectioners' sugar",2/3,"cup"],["Vanilla extract",1,"tsp"]]}
+];
+const steps=[
+ ["Prepare the tangzhong","Whisk the tangzhong flour and milk together in a small saucepan. Cook over medium-low heat, stirring constantly, until thick and pudding-like. Remove from heat and cool until lukewarm."],
+ ["Mix the dry ingredients","Whisk the remaining flour, sugar, and salt together in a large bowl."],
+ ["Prepare the wet ingredients","Warm the remaining milk and butter until the butter melts. Let cool to approximately 105–110°F. Stir in the instant yeast."],
+ ["Combine the dough","Add the milk mixture, egg, and cooled tangzhong to the dry ingredients. Mix until a soft dough forms."],
+ ["Knead","Knead for 5–8 minutes by hand or with a stand mixer until smooth and elastic. The dough should be slightly tacky. Avoid adding too much extra flour."],
+ ["Rest","Cover the dough and let rest for 10–15 minutes."],
+ ["Fill and shape","Roll into a 14 × 8-inch rectangle. Spread the softened butter over the surface. Sprinkle with brown sugar and cinnamon. Roll into a log and cut into 10–12 rolls (adjust the number for your batch size)."],
+ ["Final rise","Arrange in greased baking pan(s), cover, and allow to rise for approximately 60–90 minutes, or until doubled in size."],
+ ["Bake","Bake at 375°F for 24–27 minutes, until lightly browned. Aim for an internal temperature of 195–200°F."],
+ ["Make the icing","Beat the cream cheese until smooth. Add butter, confectioners' sugar, and vanilla. Beat until combined, then spread over warm rolls."]
+];
+const glyphs=["","⅛","¼","⅜","½","⅝","¾","⅞"];
+function fraction(n){
+ const whole=Math.floor(n+1e-7), eighth=Math.round((n-whole)*8);
+ if(eighth===8)return String(whole+1);
+ return (whole?whole+(eighth?" ":""):"")+(glyphs[eighth]||"");
+}
+function amount(n,unit,s){
+ let x=n*s;
+ if(unit==="egg"){
+   if(Math.abs(x-Math.round(x))<.01)return `${Math.round(x)} ${Math.round(x)===1?"egg":"eggs"}`;
+   return `${fraction(x)} egg${x>1?"s":""}`;
+ }
+ // Keep common spoon/cup quantities readable as fractions; round to nearest eighth.
+ return `${fraction(Math.round(x*8)/8)} ${unit}`;
+}
+function renderIngredients(){
+ const s=+document.getElementById("scale").value;
+ document.getElementById("scaleOut").textContent=(s===1?"1":s.toString().replace(".5","½"))+"×";
+ document.getElementById("yield").textContent=`Makes approximately ${Math.round(11*s)} rolls.`;
+ document.querySelectorAll("[data-scale]").forEach(b=>b.classList.toggle("active",+b.dataset.scale===s));
+ const root=document.getElementById("ingredients"); root.innerHTML="";
+ groups.forEach((g,gi)=>{
+   const h=document.createElement("h3");h.textContent=g.name;root.append(h);
+   if(g.note){const p=document.createElement("p");p.className="note";p.textContent=g.note;root.append(p);}
+   g.items.forEach((it,ii)=>{
+     const row=document.createElement("div");row.className="ingredient";
+     const cb=document.createElement("input");cb.type="checkbox";cb.id=`ing-${gi}-${ii}`;
+     const label=document.createElement("label");label.htmlFor=cb.id;label.textContent=it[0];
+     const val=document.createElement("span");val.className="amount";val.textContent=amount(it[1],it[2],s);
+     cb.addEventListener("change",()=>row.classList.toggle("done",cb.checked));
+     row.append(cb,label,val);root.append(row);
+   });
+ });
+}
+function renderSteps(){
+ const root=document.getElementById("steps");
+ steps.forEach((step,i)=>{
+  const row=document.createElement("div");row.className="step";
+  const cb=document.createElement("input");cb.type="checkbox";cb.id=`step-${i}`;
+  const label=document.createElement("label");label.htmlFor=cb.id;
+  const strong=document.createElement("strong");strong.textContent=`${i+1}. ${step[0]}`;
+  const desc=document.createElement("span");desc.textContent=step[1];
+  label.append(strong,desc);cb.addEventListener("change",()=>row.style.opacity=cb.checked?".55":"1");
+  row.append(cb,label);root.append(row);
+ });
+}
+document.getElementById("scale").addEventListener("input",renderIngredients);
+document.querySelectorAll("[data-scale]").forEach(b=>b.addEventListener("click",()=>{document.getElementById("scale").value=b.dataset.scale;renderIngredients();}));
+document.getElementById("font").addEventListener("input",e=>{document.documentElement.style.fontSize=e.target.value+"px";document.getElementById("fontOut").textContent=e.target.value+" px";});
+document.getElementById("fontReset").addEventListener("click",()=>{document.getElementById("font").value=16;document.getElementById("font").dispatchEvent(new Event("input"));});
+document.getElementById("recipeReset").addEventListener("click",()=>{document.getElementById("scale").value=1;renderIngredients();});
+document.getElementById("clearIngredients").addEventListener("click",()=>document.querySelectorAll(".ingredient input").forEach(c=>{c.checked=false;c.closest(".ingredient").classList.remove("done");}));
+document.getElementById("clearSteps").addEventListener("click",()=>document.querySelectorAll(".step input").forEach(c=>{c.checked=false;c.closest(".step").style.opacity="1";}));
+renderIngredients();renderSteps();
+</script>
+</body>
+</html>
